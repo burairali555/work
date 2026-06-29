@@ -3,20 +3,41 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: EduFlow LMS API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: courses
+    description: Course operations
+  - name: categories
+    description: Category operations
+  - name: lessons
+    description: Lesson operations
+  - name: enrollments
+    description: Enrollment operations
+  - name: reviews
+    description: Review operations
+  - name: quizzes
+    description: Quiz operations
+  - name: orders
+    description: Order operations
+  - name: certificates
+    description: Certificate operations
+  - name: dashboard
+    description: Dashboard analytics
+  - name: users
+    description: User management
+  - name: coupons
+    description: Coupon management
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +45,933 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Categories ──────────────────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  # ── Courses ──────────────────────────────────────────────────────────────────
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List/search courses
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: integer
+        - name: level
+          in: query
+          schema:
+            type: string
+        - name: isFree
+          in: query
+          schema:
+            type: boolean
+        - name: minRating
+          in: query
+          schema:
+            type: number
+        - name: instructorId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseListResponse"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a course (instructor)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/featured:
+    get:
+      operationId: getFeaturedCourses
+      tags: [courses]
+      summary: Get featured courses for landing page
+      responses:
+        "200":
+          description: Featured courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+
+  /courses/{id}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get a single course with full details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseDetail"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /courses/{id}/publish:
+    patch:
+      operationId: publishCourse
+      tags: [courses]
+      summary: Toggle course published status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishToggle"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  # ── Sections ─────────────────────────────────────────────────────────────────
+  /courses/{courseId}/sections:
+    get:
+      operationId: listSections
+      tags: [lessons]
+      summary: List sections for a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sections with lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Section"
+    post:
+      operationId: createSection
+      tags: [lessons]
+      summary: Create a section
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SectionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Section"
+
+  # ── Lessons ──────────────────────────────────────────────────────────────────
+  /sections/{sectionId}/lessons:
+    post:
+      operationId: createLesson
+      tags: [lessons]
+      summary: Create a lesson in a section
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+
+  /lessons/{id}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+    patch:
+      operationId: updateLesson
+      tags: [lessons]
+      summary: Update a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+    delete:
+      operationId: deleteLesson
+      tags: [lessons]
+      summary: Delete a lesson
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /lessons/{id}/complete:
+    post:
+      operationId: completeLesson
+      tags: [lessons]
+      summary: Mark a lesson as completed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteLessonInput"
+      responses:
+        "200":
+          description: Progress updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonProgress"
+
+  # ── Enrollments ───────────────────────────────────────────────────────────────
+  /enrollments:
+    get:
+      operationId: listEnrollments
+      tags: [enrollments]
+      summary: List enrollments (student sees own, instructor sees course enrollments)
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+        - name: userId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Enrollment"
+    post:
+      operationId: createEnrollment
+      tags: [enrollments]
+      summary: Enroll in a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnrollmentInput"
+      responses:
+        "201":
+          description: Enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+
+  /enrollments/{id}/progress:
+    get:
+      operationId: getEnrollmentProgress
+      tags: [enrollments]
+      summary: Get progress for an enrollment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnrollmentProgress"
+
+  # ── Reviews ──────────────────────────────────────────────────────────────────
+  /courses/{courseId}/reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews for a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Create a review
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/{id}:
+    patch:
+      operationId: updateReview
+      tags: [reviews]
+      summary: Update a review or add instructor reply
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete a review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Quizzes ──────────────────────────────────────────────────────────────────
+  /lessons/{lessonId}/quiz:
+    get:
+      operationId: getQuiz
+      tags: [quizzes]
+      summary: Get quiz for a lesson
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quiz with questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+    post:
+      operationId: createQuiz
+      tags: [quizzes]
+      summary: Create a quiz for a lesson
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+
+  /quizzes/{id}/submit:
+    post:
+      operationId: submitQuiz
+      tags: [quizzes]
+      summary: Submit quiz answers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizSubmission"
+      responses:
+        "200":
+          description: Quiz result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+
+  # ── Orders ───────────────────────────────────────────────────────────────────
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List orders for current user
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order (checkout)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get a single order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # ── Certificates ─────────────────────────────────────────────────────────────
+  /certificates:
+    get:
+      operationId: listCertificates
+      tags: [certificates]
+      summary: List certificates for current user
+      responses:
+        "200":
+          description: Certificates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Certificate"
+
+  /certificates/{id}:
+    get:
+      operationId: getCertificate
+      tags: [certificates]
+      summary: Get a certificate by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Certificate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Certificate"
+
+  # ── Dashboard ─────────────────────────────────────────────────────────────────
+  /dashboard/student:
+    get:
+      operationId: getStudentDashboard
+      tags: [dashboard]
+      summary: Get student dashboard stats
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentDashboard"
+
+  /dashboard/instructor:
+    get:
+      operationId: getInstructorDashboard
+      tags: [dashboard]
+      summary: Get instructor dashboard stats
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Instructor dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstructorDashboard"
+
+  /dashboard/admin:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboard]
+      summary: Get admin dashboard stats
+      responses:
+        "200":
+          description: Admin dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  # ── Users ─────────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users (admin)
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create or upsert a user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}/suspend:
+    patch:
+      operationId: suspendUser
+      tags: [users]
+      summary: Suspend or unsuspend a user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuspendToggle"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ── Coupons ──────────────────────────────────────────────────────────────────
+  /coupons:
+    get:
+      operationId: listCoupons
+      tags: [coupons]
+      summary: List coupons (admin)
+      responses:
+        "200":
+          description: Coupons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coupon"
+    post:
+      operationId: createCoupon
+      tags: [coupons]
+      summary: Create a coupon (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Coupon"
+
+  /coupons/validate:
+    post:
+      operationId: validateCoupon
+      tags: [coupons]
+      summary: Validate a coupon code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CouponValidateInput"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponValidateResult"
+
+  /coupons/{id}:
+    delete:
+      operationId: deleteCoupon
+      tags: [coupons]
+      summary: Delete a coupon
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Wishlist ──────────────────────────────────────────────────────────────────
+  /wishlist:
+    get:
+      operationId: listWishlist
+      tags: [courses]
+      summary: List wishlist for current user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Wishlist
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: addToWishlist
+      tags: [courses]
+      summary: Add a course to wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishlistInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/{courseId}:
+    delete:
+      operationId: removeFromWishlist
+      tags: [courses]
+      summary: Remove a course from wishlist
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +979,908 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ── Categories ──────────────────────────────────────────────────────────
+    Category:
+      type: object
+      required: [id, name, slug, courseCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        courseCount:
+          type: integer
+
+    CategoryInput:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+
+    # ── Courses ──────────────────────────────────────────────────────────────
+    Course:
+      type: object
+      required: [id, title, slug, instructorId, categoryId, level, price, isFree, isPublished, averageRating, enrollmentCount, totalLessons, totalDuration, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        subtitle:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        thumbnailUrl:
+          type: ["string", "null"]
+        promoVideoUrl:
+          type: ["string", "null"]
+        instructorId:
+          type: integer
+        instructorName:
+          type: string
+        instructorAvatar:
+          type: ["string", "null"]
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        level:
+          type: string
+        price:
+          type: number
+        isFree:
+          type: boolean
+        isPublished:
+          type: boolean
+        isFeatured:
+          type: boolean
+        averageRating:
+          type: number
+        enrollmentCount:
+          type: integer
+        totalLessons:
+          type: integer
+        totalDuration:
+          type: integer
+        language:
+          type: string
+        createdAt:
+          type: string
+
+    CourseDetail:
+      type: object
+      required: [id, title, slug, instructorId, categoryId, level, price, isFree, isPublished, averageRating, enrollmentCount, totalLessons, totalDuration, sections, reviews, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        subtitle:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        thumbnailUrl:
+          type: ["string", "null"]
+        promoVideoUrl:
+          type: ["string", "null"]
+        instructorId:
+          type: integer
+        instructorName:
+          type: string
+        instructorAvatar:
+          type: ["string", "null"]
+        instructorBio:
+          type: ["string", "null"]
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        level:
+          type: string
+        price:
+          type: number
+        isFree:
+          type: boolean
+        isPublished:
+          type: boolean
+        isFeatured:
+          type: boolean
+        averageRating:
+          type: number
+        enrollmentCount:
+          type: integer
+        totalLessons:
+          type: integer
+        totalDuration:
+          type: integer
+        language:
+          type: string
+        learningOutcomes:
+          type: array
+          items:
+            type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        targetAudience:
+          type: ["string", "null"]
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/Section"
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        createdAt:
+          type: string
+
+    CourseListResponse:
+      type: object
+      required: [courses, total]
+      properties:
+        courses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Course"
+        total:
+          type: integer
+
+    CourseInput:
+      type: object
+      required: [title, categoryId, level, price]
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+        promoVideoUrl:
+          type: string
+        categoryId:
+          type: integer
+        level:
+          type: string
+        price:
+          type: number
+        isFree:
+          type: boolean
+        language:
+          type: string
+        learningOutcomes:
+          type: array
+          items:
+            type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        targetAudience:
+          type: string
+
+    CourseUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        subtitle:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+        promoVideoUrl:
+          type: string
+        categoryId:
+          type: integer
+        level:
+          type: string
+        price:
+          type: number
+        isFree:
+          type: boolean
+        isFeatured:
+          type: boolean
+        language:
+          type: string
+        learningOutcomes:
+          type: array
+          items:
+            type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        targetAudience:
+          type: string
+
+    PublishToggle:
+      type: object
+      required: [isPublished]
+      properties:
+        isPublished:
+          type: boolean
+
+    # ── Sections & Lessons ───────────────────────────────────────────────────
+    Section:
+      type: object
+      required: [id, courseId, title, position, lessons]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        position:
+          type: integer
+        lessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lesson"
+
+    SectionInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        position:
+          type: integer
+
+    Lesson:
+      type: object
+      required: [id, sectionId, title, type, position, duration, isFree]
+      properties:
+        id:
+          type: integer
+        sectionId:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+        position:
+          type: integer
+        duration:
+          type: integer
+        isFree:
+          type: boolean
+        videoUrl:
+          type: ["string", "null"]
+        resourceUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        isCompleted:
+          type: boolean
+
+    LessonInput:
+      type: object
+      required: [title, type]
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+        position:
+          type: integer
+        duration:
+          type: integer
+        isFree:
+          type: boolean
+        videoUrl:
+          type: string
+        resourceUrl:
+          type: string
+        description:
+          type: string
+
+    LessonUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+        position:
+          type: integer
+        duration:
+          type: integer
+        isFree:
+          type: boolean
+        videoUrl:
+          type: string
+        resourceUrl:
+          type: string
+        description:
+          type: string
+
+    LessonProgress:
+      type: object
+      required: [lessonId, enrollmentId, isCompleted, completedAt]
+      properties:
+        lessonId:
+          type: integer
+        enrollmentId:
+          type: integer
+        isCompleted:
+          type: boolean
+        completedAt:
+          type: ["string", "null"]
+
+    CompleteLessonInput:
+      type: object
+      required: [enrollmentId]
+      properties:
+        enrollmentId:
+          type: integer
+
+    # ── Enrollments ──────────────────────────────────────────────────────────
+    Enrollment:
+      type: object
+      required: [id, userId, courseId, status, progressPercent, enrolledAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        courseThumbnail:
+          type: ["string", "null"]
+        instructorName:
+          type: string
+        status:
+          type: string
+        progressPercent:
+          type: integer
+        completedLessons:
+          type: integer
+        totalLessons:
+          type: integer
+        lastAccessedAt:
+          type: ["string", "null"]
+        enrolledAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+
+    EnrollmentInput:
+      type: object
+      required: [courseId, userId]
+      properties:
+        courseId:
+          type: integer
+        userId:
+          type: integer
+        orderId:
+          type: integer
+
+    EnrollmentProgress:
+      type: object
+      required: [enrollmentId, progressPercent, completedLessons, totalLessons, completedLessonIds]
+      properties:
+        enrollmentId:
+          type: integer
+        progressPercent:
+          type: integer
+        completedLessons:
+          type: integer
+        totalLessons:
+          type: integer
+        completedLessonIds:
+          type: array
+          items:
+            type: integer
+
+    # ── Reviews ──────────────────────────────────────────────────────────────
+    Review:
+      type: object
+      required: [id, courseId, userId, rating, createdAt]
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        userAvatar:
+          type: ["string", "null"]
+        rating:
+          type: integer
+        comment:
+          type: ["string", "null"]
+        instructorReply:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [userId, rating]
+      properties:
+        userId:
+          type: integer
+        rating:
+          type: integer
+        comment:
+          type: string
+
+    ReviewUpdate:
+      type: object
+      properties:
+        rating:
+          type: integer
+        comment:
+          type: string
+        instructorReply:
+          type: string
+
+    # ── Quizzes ──────────────────────────────────────────────────────────────
+    Quiz:
+      type: object
+      required: [id, lessonId, title, passingScore, questions]
+      properties:
+        id:
+          type: integer
+        lessonId:
+          type: integer
+        title:
+          type: string
+        passingScore:
+          type: integer
+        timeLimitMinutes:
+          type: ["integer", "null"]
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+
+    QuizInput:
+      type: object
+      required: [title, passingScore, questions]
+      properties:
+        title:
+          type: string
+        passingScore:
+          type: integer
+        timeLimitMinutes:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionInput"
+
+    Question:
+      type: object
+      required: [id, quizId, type, text, position, options]
+      properties:
+        id:
+          type: integer
+        quizId:
+          type: integer
+        type:
+          type: string
+        text:
+          type: string
+        position:
+          type: integer
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionOption"
+
+    QuestionInput:
+      type: object
+      required: [type, text, options]
+      properties:
+        type:
+          type: string
+        text:
+          type: string
+        position:
+          type: integer
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionOption"
+
+    QuestionOption:
+      type: object
+      required: [id, text, isCorrect]
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        isCorrect:
+          type: boolean
+
+    QuizSubmission:
+      type: object
+      required: [enrollmentId, answers]
+      properties:
+        enrollmentId:
+          type: integer
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizAnswer"
+
+    QuizAnswer:
+      type: object
+      required: [questionId, selectedOptionId]
+      properties:
+        questionId:
+          type: integer
+        selectedOptionId:
+          type: integer
+
+    QuizResult:
+      type: object
+      required: [quizId, score, passed, totalQuestions, correctAnswers]
+      properties:
+        quizId:
+          type: integer
+        score:
+          type: integer
+        passed:
+          type: boolean
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+
+    # ── Orders ───────────────────────────────────────────────────────────────
+    Order:
+      type: object
+      required: [id, userId, courseId, amount, status, paymentMethod, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        courseThumbnail:
+          type: ["string", "null"]
+        amount:
+          type: number
+        discountAmount:
+          type: number
+        finalAmount:
+          type: number
+        status:
+          type: string
+        paymentMethod:
+          type: string
+        couponCode:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    OrderInput:
+      type: object
+      required: [userId, courseId, paymentMethod]
+      properties:
+        userId:
+          type: integer
+        courseId:
+          type: integer
+        paymentMethod:
+          type: string
+        couponCode:
+          type: string
+
+    # ── Certificates ─────────────────────────────────────────────────────────
+    Certificate:
+      type: object
+      required: [id, userId, courseId, courseTitle, instructorName, issuedAt, certificateNumber]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        instructorName:
+          type: string
+        studentName:
+          type: string
+        issuedAt:
+          type: string
+        certificateNumber:
+          type: string
+
+    # ── Dashboard ─────────────────────────────────────────────────────────────
+    StudentDashboard:
+      type: object
+      required: [totalCourses, completedCourses, inProgressCourses, totalCertificates, recentEnrollments, recentActivity]
+      properties:
+        totalCourses:
+          type: integer
+        completedCourses:
+          type: integer
+        inProgressCourses:
+          type: integer
+        totalCertificates:
+          type: integer
+        averageProgress:
+          type: number
+        recentEnrollments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Enrollment"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+
+    InstructorDashboard:
+      type: object
+      required: [totalCourses, totalStudents, totalRevenue, pendingPayout, activeCourses, monthlySales, topCourses]
+      properties:
+        totalCourses:
+          type: integer
+        totalStudents:
+          type: integer
+        totalRevenue:
+          type: number
+        pendingPayout:
+          type: number
+        activeCourses:
+          type: integer
+        monthlySales:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyStat"
+        topCourses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Course"
+
+    AdminDashboard:
+      type: object
+      required: [totalUsers, totalStudents, totalInstructors, totalCourses, totalRevenue, totalOrders, dailySales, monthlySales, userGrowth, courseEnrollments]
+      properties:
+        totalUsers:
+          type: integer
+        totalStudents:
+          type: integer
+        totalInstructors:
+          type: integer
+        totalCourses:
+          type: integer
+        totalRevenue:
+          type: number
+        totalOrders:
+          type: integer
+        dailySales:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyStat"
+        monthlySales:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyStat"
+        userGrowth:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyStat"
+        courseEnrollments:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyStat"
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        courseTitle:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MonthlyStat:
+      type: object
+      required: [month, value]
+      properties:
+        month:
+          type: string
+        value:
+          type: number
+
+    DailyStat:
+      type: object
+      required: [date, value]
+      properties:
+        date:
+          type: string
+        value:
+          type: number
+
+    # ── Users ─────────────────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, email, role, isSuspended, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: ["string", "null"]
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        role:
+          type: string
+        isSuspended:
+          type: boolean
+        createdAt:
+          type: string
+
+    UserInput:
+      type: object
+      required: [email]
+      properties:
+        clerkId:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        avatarUrl:
+          type: string
+        bio:
+          type: string
+        role:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        avatarUrl:
+          type: string
+        bio:
+          type: string
+        role:
+          type: string
+
+    SuspendToggle:
+      type: object
+      required: [isSuspended]
+      properties:
+        isSuspended:
+          type: boolean
+
+    # ── Coupons ───────────────────────────────────────────────────────────────
+    Coupon:
+      type: object
+      required: [id, code, discountType, discountValue, usageCount, createdAt]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        discountType:
+          type: string
+        discountValue:
+          type: number
+        courseId:
+          type: ["integer", "null"]
+        usageLimit:
+          type: ["integer", "null"]
+        usageCount:
+          type: integer
+        expiresAt:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+
+    CouponInput:
+      type: object
+      required: [code, discountType, discountValue]
+      properties:
+        code:
+          type: string
+        discountType:
+          type: string
+        discountValue:
+          type: number
+        courseId:
+          type: integer
+        usageLimit:
+          type: integer
+        expiresAt:
+          type: string
+
+    CouponValidateInput:
+      type: object
+      required: [code, courseId]
+      properties:
+        code:
+          type: string
+        courseId:
+          type: integer
+
+    CouponValidateResult:
+      type: object
+      required: [valid, discountType, discountValue]
+      properties:
+        valid:
+          type: boolean
+        discountType:
+          type: string
+        discountValue:
+          type: number
+        message:
+          type: ["string", "null"]
+
+    # ── Wishlist ──────────────────────────────────────────────────────────────
+    WishlistItem:
+      type: object
+      required: [id, userId, courseId, addedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        courseId:
+          type: integer
+        addedAt:
+          type: string
+
+    WishlistInput:
+      type: object
+      required: [userId, courseId]
+      properties:
+        userId:
+          type: integer
+        courseId:
+          type: integer

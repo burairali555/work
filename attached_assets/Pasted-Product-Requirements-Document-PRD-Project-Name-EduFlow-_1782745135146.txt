@@ -1,0 +1,489 @@
+Product Requirements Document (PRD)
+Project Name
+
+EduFlow LMS
+
+Version: 1.0
+
+Prepared By: Burair Ali
+
+Date: June 2026
+
+1. Overview
+
+EduFlow LMS is a modern web-based Learning Management System where instructors can create and sell courses while students can purchase, enroll, and learn through an engaging dashboard.
+
+The platform focuses on simplicity, speed, and scalability.
+
+2. Objectives
+Business Goals
+Sell online courses
+Manage students
+Generate revenue
+Build instructor community
+Track student progress
+Provide certificates
+User Goals
+
+Students should be able to:
+
+Browse courses
+Purchase courses
+Watch lessons
+Download resources
+Track progress
+Receive certificates
+
+Instructors should be able to:
+
+Create courses
+Upload videos
+Manage students
+View earnings
+Analyze performance
+3. User Roles
+Student
+
+Permissions
+
+Register/Login
+Purchase courses
+Watch lessons
+Download files
+Complete quizzes
+View certificates
+Update profile
+Instructor
+
+Permissions
+
+Create courses
+Upload videos
+Create quizzes
+Manage lessons
+View enrollments
+View revenue
+Reply to student questions
+Admin
+
+Permissions
+
+Manage users
+Manage instructors
+Manage students
+Manage categories
+Approve courses
+Manage coupons
+Manage payments
+Analytics Dashboard
+Platform settings
+4. Features
+Authentication
+Login
+Email
+Google Login
+GitHub Login
+OTP Login (optional)
+Register
+Student Account
+Instructor Account
+Forgot Password
+Email verification
+Reset password
+5. Landing Page
+
+Sections
+
+Hero Banner
+Featured Courses
+Categories
+Top Instructors
+Testimonials
+Pricing
+FAQ
+Blog
+Footer
+6. Student Dashboard
+
+Features
+
+Dashboard Home
+Total Courses
+Completed Courses
+Certificates
+Recent Activity
+My Courses
+Continue Learning
+Progress Bar
+Last Watched Lesson
+Wishlist
+Save courses
+Certificates
+Download PDF
+Orders
+Purchase History
+Invoices
+Profile
+Personal Information
+Change Password
+Profile Photo
+7. Instructor Dashboard
+Dashboard
+Revenue
+Total Students
+Active Courses
+Monthly Sales
+Course Manager
+Create Course
+Edit Course
+Delete Course
+Publish Course
+Lesson Manager
+Upload Video
+Add Documents
+Attach Resources
+Quiz Builder
+
+Question Types
+
+MCQ
+True/False
+Short Answer
+Student Management
+Enrolled Students
+Student Progress
+Reviews
+View Ratings
+Reply to Reviews
+Earnings
+Total Revenue
+Pending Payout
+Withdrawal Request
+8. Admin Dashboard
+Analytics
+
+Cards
+
+Users
+Students
+Instructors
+Courses
+Sales
+Revenue
+
+Charts
+
+Daily Sales
+Monthly Sales
+User Growth
+Course Enrollments
+User Management
+View Users
+Suspend Users
+Delete Users
+Assign Roles
+Course Management
+Approve Course
+Reject Course
+Featured Courses
+Categories
+Payment Management
+
+Supported Payments
+
+Stripe
+PayPal
+Razorpay
+JazzCash
+EasyPaisa
+Coupon System
+
+Create
+
+Fixed Discount
+Percentage Discount
+
+Restrictions
+
+Expiry Date
+Usage Limit
+Course Specific
+9. Course Details
+
+Each Course contains
+
+Title
+Subtitle
+Thumbnail
+Promo Video
+Description
+Learning Outcomes
+Requirements
+Target Audience
+Instructor Profile
+Reviews
+FAQ
+10. Course Structure
+
+Course
+
+├── Sections
+
+│
+
+├── Lessons
+
+│ ├── Video
+
+│ ├── PDF
+
+│ ├── Resources
+
+│ └── Quiz
+
+│
+
+└── Final Exam
+
+11. Video Player
+
+Features
+
+Resume Playback
+Speed Control
+Captions
+Full Screen
+Notes
+Bookmark Lesson
+Next Lesson
+Previous Lesson
+12. Quiz System
+
+Question Types
+
+Multiple Choice
+Checkbox
+True/False
+Short Answer
+
+Features
+
+Timer
+Passing Marks
+Auto Grading
+Instant Result
+Retry Option
+13. Certificate System
+
+Generate PDF Certificate
+
+Includes
+
+Student Name
+Course Name
+Completion Date
+Instructor Signature
+QR Verification
+Certificate ID
+14. Reviews & Ratings
+
+Students can
+
+Give Rating
+Write Review
+Edit Review
+
+Instructor can
+
+Reply
+15. Search & Filters
+
+Search by
+
+Course Name
+Instructor
+Category
+
+Filters
+
+Free
+Paid
+Beginner
+Intermediate
+Advanced
+Price
+Rating
+Language
+16. Notifications
+
+Real-time notifications
+
+Examples
+
+New Enrollment
+Course Published
+Payment Received
+Certificate Earned
+Quiz Result
+
+Channels
+
+In-App
+Email
+Push Notifications
+17. Messaging System
+
+Students ↔ Instructor
+
+Features
+
+Private Chat
+File Sharing
+Image Sharing
+Notifications
+18. Payment Flow
+
+Student
+
+↓
+
+Select Course
+
+↓
+
+Checkout
+
+↓
+
+Payment Gateway
+
+↓
+
+Payment Success
+
+↓
+
+Enrollment
+
+↓
+
+Access Course
+
+↓
+
+Certificate
+
+19. Tech Stack
+Frontend
+Next.js
+React
+TypeScript
+Tailwind CSS
+Shadcn/UI
+Framer Motion
+Backend
+Node.js
+Express.js
+NestJS (optional)
+Database
+PostgreSQL
+Prisma ORM
+Storage
+Cloudinary
+AWS S3
+Authentication
+Clerk
+NextAuth.js
+JWT
+Payments
+Stripe
+PayPal
+JazzCash
+EasyPaisa
+Video
+Mux
+Bunny Stream
+Vimeo
+Deployment
+Vercel (Frontend)
+Railway / Render / AWS (Backend)
+Supabase / Neon (Database)
+20. Database Entities
+Users
+Roles
+Courses
+Categories
+Lessons
+Sections
+Quizzes
+Questions
+Answers
+Enrollments
+Orders
+Payments
+Reviews
+Certificates
+Coupons
+Notifications
+Messages
+21. Non-Functional Requirements
+Responsive Design
+Dark/Light Mode
+SEO Optimized
+Fast Loading (<2 seconds)
+Accessibility (WCAG)
+Secure Authentication
+GDPR-Compliant Data Handling
+Automatic Backups
+Scalable Architecture
+22. Future Enhancements
+AI Course Recommendations
+AI Quiz Generator
+AI Study Assistant
+Live Classes (Zoom/Google Meet Integration)
+Discussion Forums
+Gamification (Points, Levels, Badges)
+Mobile Apps (Android & iOS)
+Offline Video Downloads
+Affiliate Marketing System
+Multi-language Support
+Team/Enterprise Learning
+SCORM/xAPI Support
+23. Success Metrics (KPIs)
+Course Completion Rate
+Monthly Active Users (MAU)
+Daily Active Users (DAU)
+Student Retention Rate
+Instructor Satisfaction
+Revenue Growth
+Average Course Rating
+Quiz Pass Rate
+Conversion Rate (Visitor → Student)
+Average Watch Time
+Recommended Folder Structure (Next.js)
+app/
+ ├── (auth)
+ ├── admin
+ ├── instructor
+ ├── student
+ ├── courses
+ ├── checkout
+ ├── profile
+ ├── certificates
+ ├── settings
+ └── api
+
+components/
+ ├── ui
+ ├── layout
+ ├── dashboard
+ ├── course
+ ├── quiz
+ ├── player
+ └── common
+
+lib/
+hooks/
+types/
+prisma/
+public/

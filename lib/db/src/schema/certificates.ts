@@ -1,0 +1,16 @@
+import { pgTable, serial, integer, text, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const certificatesTable = pgTable("certificates", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  courseId: integer("course_id").notNull(),
+  enrollmentId: integer("enrollment_id").notNull(),
+  certificateNumber: text("certificate_number").notNull().unique(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertCertificateSchema = createInsertSchema(certificatesTable).omit({ id: true, issuedAt: true });
+export type InsertCertificate = z.infer<typeof insertCertificateSchema>;
+export type Certificate = typeof certificatesTable.$inferSelect;
